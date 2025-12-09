@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="contact-page py-5 text-light">
+  <div class="container">
+    <div class="row align-items-stretch justify-content-center">
+
+      <!-- Contact Info + Map Section -->
+      <div class="col-lg-5 mb-4">
+        <div class="info-card h-100 p-4 rounded-4 shadow-lg d-flex flex-column justify-content-between">
+          <div>
+            <h2 class="fw-bold mb-4 text-glow">📞 Contact Us</h2>
+            <p class="mb-4">
+              We’d love to hear from you! Reach out for collaborations, support, or feedback.
+            </p>
+            <ul class="list-unstyled mb-4">
+              <li class="mb-2"><i class="bi bi-envelope-fill text-warning"></i> <b>prarthanaghosh@example.com</b></li>
+              <li class="mb-2"><i class="bi bi-telephone-fill text-warning"></i> +91 98765 43210</li>
+              <li class="mb-2"><i class="bi bi-geo-alt-fill text-warning"></i> Kolkata, West Bengal, India</li>
+            </ul>
+            <p>
+              🌐 Visit us at: 
+              <a href="#" target="_blank" class="text-info text-decoration-none glow-link">
+                www.smartalertsystem.com
+              </a>
+            </p>
+          </div>
+
+          <!-- Map embedded here -->
+          <div class="mt-4 rounded-4 overflow-hidden map-card">
+            <iframe 
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3687.013894080323!2d88.43032047507893!3d22.595768379478987!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a02753d8a2ff06f%3A0x65a3a76b8cf24f4f!2sISKCON%20New%20Town!5e0!3m2!1sen!2sin!4v1708172838468!5m2!1sen!2sin"
+              width="100%" height="220" style="border:0;" allowfullscreen="" loading="lazy">
+            </iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- Message Form Section -->
+      <div class="col-lg-6 mb-4">
+        <div class="form-card h-100 p-4 rounded-4 shadow-lg">
+          <h4 class="fw-bold mb-4 text-glow">✉️ Send us a Message</h4>
+          <form>
+            <div class="mb-3">
+              <label for="name" class="form-label">Full Name</label>
+              <input type="text" class="form-control bg-transparent text-light rounded-3" id="name" placeholder="Enter your full name" required>
+            </div>
+            <div class="mb-3">
+              <label for="email" class="form-label">Email Address</label>
+              <input type="email" class="form-control bg-transparent text-light rounded-3" id="email" placeholder="Enter your email" required>
+            </div>
+            <div class="mb-3">
+              <label for="message" class="form-label">Message</label>
+              <textarea class="form-control bg-transparent text-light rounded-3" id="message" rows="5" placeholder="Write your message here..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-glow px-4 py-2 rounded-3">
+              <i class="bi bi-send-fill"></i> Send Message
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* 🌈 Background */
+  body {
+    background: linear-gradient(-45deg, #ff007f, #6600ff, #cd6132ff, #ff33cc);
+    background-size: 400% 400%;
+    animation: gradientShift 2s ease infinite;
+    color: white;
+    overflow-x: hidden;
+    font-family: 'Poppins', sans-serif;
+  }
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* ✨ Glowing Text */
+  .text-glow {
+    text-shadow: 0 0 8px #ff33cc, 0 0 15px #cc66ff, 0 0 25px #9900ff, 0 0 35px rgba(255,0,255,0.5);
+  }
+
+  .glow-link {
+    text-shadow: 0 0 5px #33ccff, 0 0 10px #66ffff, 0 0 15px #00ffff;
+    transition: all 0.3s ease;
+  }
+  .glow-link:hover {
+    text-shadow: 0 0 10px #33ccff, 0 0 25px #66ffff, 0 0 30px #00ffff;
+  }
+
+  /* 🟣 Cards */
+  .info-card, .form-card {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(200, 100, 255, 0.3);
+    backdrop-filter: blur(10px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+  }
+
+  .info-card:hover, .form-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(255, 0, 200, 0.5);
+  }
+
+  /* 💬 Form */
+  .form-control {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+  }
+  .form-control:focus {
+    background: rgba(255,255,255,0.2);
+    box-shadow: 0 0 12px rgba(180, 0, 255, 0.6);
+    border-color: rgba(200, 100, 255, 0.6);
+  }
+
+  /* 🔘 Button */
+  .btn-glow {
+    background: linear-gradient(45deg, #ff6600, #ff00cc);
+    border: none;
+    color: white;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(255,100,200,0.5);
+  }
+  .btn-glow:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 25px rgba(255,100,200,0.9);
+  }
+
+  /* 🗺️ Map Card */
+  .map-card iframe {
+    border: none;
+    width: 100%;
+    height: 220px;
+  }
+</style>
+
+{% endblock %}

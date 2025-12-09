@@ -1,0 +1,325 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="homepage-wrapper text-center text-light py-5">
+
+  <!-- Animated Hero Section -->
+  <div class="container py-5">
+    <h1 class="fw-bold display-5 text-glow mb-4">🔔LiveGuard AI</h1>
+    <p class="lead mb-4 text-accent">
+      AI-powered motion detection & alert system for smarter, safer spaces.
+    </p>
+
+    <!-- Detection Modal/Popup Screen -->
+    <div id="detection-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:9999; align-items:center; justify-content:center;">
+      <div style="background:#1a1a2e; border-radius:20px; padding:20px; max-width:900px; width:95%; box-shadow:0 0 50px rgba(0,255,255,0.5); position:relative;">
+        <!-- Close Button -->
+        <button id="close-modal" style="position:absolute; top:10px; right:10px; background:#ff0066; border:none; color:white; width:40px; height:40px; border-radius:50%; font-size:20px; cursor:pointer; font-weight:bold;">×</button>
+        
+        <!-- Video Feed -->
+        <div style="text-align:center; margin-bottom:20px;">
+          <h3 style="color:#00ffff; margin-bottom:15px; text-shadow:0 0 10px #00ffff;">🔔 Live Detection Screen</h3>
+          <img id="live-feed" src="" alt="Live feed"
+               style="width:100%; max-width:800px; border-radius:12px; border:3px solid #00ffff; display:block; margin:0 auto; min-height:450px; background:#000;">
+        </div>
+        
+        <!-- Status in Modal -->
+        <div style="text-align:center; color:white; font-size:18px; margin-top:15px;">
+          Status: <span id="modal-status-text">Starting...</span>
+          <span id="modal-status-dot"
+                style="width:20px; height:20px; border-radius:50%; display:inline-block; margin-left:10px; vertical-align:middle; background:gray;"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div id="message" class="fs-5 mb-3">
+      Status: <span id="status-text">Not started</span>
+      <span id="status-dot"
+            style="width:18px; height:18px; border-radius:50%; display:inline-block; margin-left:8px; vertical-align:middle; background:gray;"></span>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls mt-3">
+      <button id="start" class="btn btn-glow px-5 py-3 fs-5">Start Detection</button>
+      <button id="stop" class="btn btn-glow px-5 py-3 fs-5 ms-3">Stop Detection</button>
+    </div>
+  </div>
+
+  <!-- Features Section -->
+  <div class="features-section container mt-4">
+    <h2 class="fw-bold text-glow mb-3">💡 Features</h2>
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-4">
+        <div class="info-card p-4 rounded-4 shadow-lg text-start">
+          <h4 class="text-warning mb-3">⚡Realtime Motion Detect</h4>
+          <p>Instant detection and alerts for any movement in monitored areas.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="info-card p-4 rounded-4 shadow-lg text-start">
+          <h4 class="text-info mb-3">🔔 Audio & Visual Alerts</h4>
+          <p>Customizable alarm sounds and notifications for immediate response.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="info-card p-4 rounded-4 shadow-lg text-start">
+          <h4 class="text-success mb-3">📊 Analytics & Logs</h4>
+          <p>Automatic logging and reporting for monitoring history and safety analysis.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How It Works -->
+  <div class="how-section container mt-5">
+    <h2 class="fw-bold text-glow mb-4">🛠️ How It Works</h2>
+    <p class="text-accent mb-4">
+      Smart Alert System integrates <b>Python, OpenCV, Flask</b>, and IoT devices to monitor spaces.
+      The system detects motion or abnormal activity, triggers alerts, and logs events securely for review.
+    </p>
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-3">
+        <div class="info-card p-3 rounded-4 shadow-lg text-start">
+          <h5 class="text-warning mb-2">1️⃣ Video Feed</h5>
+          <p>Continuous live streaming from cameras.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="info-card p-3 rounded-4 shadow-lg text-start">
+          <h5 class="text-info mb-2">2️⃣ Motion Detection</h5>
+          <p>AI algorithms analyze frame changes in real-time.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="info-card p-3 rounded-4 shadow-lg text-start">
+          <h5 class="text-success mb-2">3️⃣ Alert & Log</h5>
+          <p>Instant notification and event recording for safety monitoring.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call To Action -->
+  <div class="cta-section container mt-5 text-center">
+    <h2 class="fw-bold text-glow mb-3">🚀 Get Started Today</h2>
+    <p class="mb-4 text-accent">Monitor, detect, and protect your space with Smart Alert System.</p>
+    <button id="start-cta" class="btn btn-glow px-5 py-3 fs-5">Start Detection</button>
+  </div>
+</div>
+
+<audio id="alarm-sound" src="/static/alarm_sounds/alert.mp3" preload="auto"></audio>
+
+<script>
+// Webcam will only start when user clicks "Start Detection" button
+document.getElementById('start').addEventListener('click', function(){
+  const statusText = document.getElementById('status-text');
+  const modal = document.getElementById('detection-modal');
+  const liveFeed = document.getElementById('live-feed');
+  const modalStatusText = document.getElementById('modal-status-text');
+  
+  statusText.innerText = 'Starting...';
+  modalStatusText.innerText = 'Starting...';
+  
+  // Show modal/popup screen
+  modal.style.display = 'flex';
+  modal.style.alignItems = 'center';
+  modal.style.justifyContent = 'center';
+  
+  fetch('/start_detection')
+    .then(r => r.json())
+    .then(j => {
+      statusText.innerText = 'Running';
+      modalStatusText.innerText = 'Running';
+      // Start video feed in modal with delay to ensure camera is ready
+      setTimeout(function(){
+        liveFeed.src = '/video_feed?t=' + new Date().getTime();
+        liveFeed.onerror = function(){
+          console.error('Failed to load video feed');
+          modalStatusText.innerText = 'Camera Error - Please check camera connection';
+        };
+        liveFeed.onload = function(){
+          console.log('Video feed loaded successfully');
+        };
+      }, 500); // Wait 500ms for camera to initialize
+      if(!window.motionSSE) initSSE();
+    })
+    .catch(err => {
+      console.error('Failed to start detection:', err);
+      statusText.innerText = 'Error starting detection';
+      modalStatusText.innerText = 'Error';
+    });
+});
+
+// Close modal button
+document.getElementById('close-modal').addEventListener('click', function(){
+  const modal = document.getElementById('detection-modal');
+  const liveFeed = document.getElementById('live-feed');
+  
+  // Stop detection
+  fetch('/stop_detection')
+    .then(r => r.json())
+    .then(j => {
+      document.getElementById('status-text').innerText = 'Stopped';
+      const alarm = document.getElementById('alarm-sound');
+      alarm.pause();
+      alarm.currentTime = 0;
+      if(window.motionSSE) {
+        window.motionSSE.close();
+        window.motionSSE = null;
+      }
+      // Close modal
+      modal.style.display = 'none';
+      liveFeed.src = '';
+    });
+});
+
+document.getElementById('stop').addEventListener('click', function(){
+  const modal = document.getElementById('detection-modal');
+  const liveFeed = document.getElementById('live-feed');
+  
+  fetch('/stop_detection')
+    .then(r => r.json())
+    .then(j => {
+      document.getElementById('status-text').innerText = 'Stopped';
+      const alarm = document.getElementById('alarm-sound');
+      alarm.pause();
+      alarm.currentTime = 0;
+      if(window.motionSSE) {
+        window.motionSSE.close();
+        window.motionSSE = null;
+      }
+      // Close modal
+      modal.style.display = 'none';
+      liveFeed.src = '';
+    });
+});
+
+document.getElementById('start-cta').addEventListener('click', function(){
+  document.getElementById('start').click();
+});
+
+function initSSE(){
+  window.motionSSE = new EventSource('/motion_status');
+  const alarm = document.getElementById('alarm-sound');
+  window.motionSSE.onmessage = function(e){
+    const data = JSON.parse(e.data);
+    const motion = data.motion;
+    const hasUnknown = data.has_unknown;
+    const hasKnown = data.has_known;
+    const personName = data.person_name;
+    const statusText = document.getElementById('status-text');
+    const statusDot = document.getElementById('status-dot');
+    const modalStatusText = document.getElementById('modal-status-text');
+    const modalStatusDot = document.getElementById('modal-status-dot');
+
+    // Unknown person detected - alarm will play
+    if(hasUnknown){
+      const msg = motion ? 'Unknown Person - Motion Detected' : 'Unknown Person - No Motion';
+      statusText.innerText = msg;
+      modalStatusText.innerText = msg;
+      statusDot.style.background = 'red';
+      modalStatusDot.style.background = 'red';
+      // Alarm is handled by backend notifier
+      if(alarm.paused){ 
+        alarm.currentTime=0; 
+        alarm.play().catch(()=>{}); 
+      }
+    } 
+    // Known person detected - no alarm
+    else if(hasKnown){
+      const msg = motion ? 'Known Person - Motion Detected' : 'Known Person - No Motion';
+      statusText.innerText = msg;
+      modalStatusText.innerText = msg;
+      statusDot.style.background = 'limegreen';
+      modalStatusDot.style.background = 'limegreen';
+      alarm.pause();
+      alarm.currentTime = 0;
+    } 
+    // No person detected
+    else if(motion){
+      statusText.innerText = 'Motion Detected';
+      modalStatusText.innerText = 'Motion Detected';
+      statusDot.style.background = 'yellow';
+      modalStatusDot.style.background = 'yellow';
+      alarm.pause();
+      alarm.currentTime = 0;
+    } else {
+      statusText.innerText = 'No Motion';
+      modalStatusText.innerText = 'No Motion';
+      statusDot.style.background = 'gray';
+      modalStatusDot.style.background = 'gray';
+      alarm.pause();
+      alarm.currentTime = 0;
+    }
+  };
+  
+  window.motionSSE.onerror = function(e){
+    console.error('SSE connection error:', e);
+    // Try to reconnect after 3 seconds
+    setTimeout(function(){
+      if(!window.motionSSE || window.motionSSE.readyState === EventSource.CLOSED){
+        initSSE();
+      }
+    }, 3000);
+  };
+}
+</script>
+
+<style>
+/* 🌌 Animated Gradient Background */
+body {
+  background: linear-gradient(-45deg, #ff0066, #6600ff, #00ffff, #ff9900, #da3030ff, #ff33cc);
+  background-size: 400% 400%;
+  animation: gradientShift 2s ease infinite;
+  font-family: 'Poppins', sans-serif;
+  overflow-x: hidden;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ✨ Text Glow */
+.text-glow {
+  text-shadow: 0 0 10px #00ffff, 0 0 20px #33ccff, 0 0 30px #3399ff, 0 0 40px rgba(0,255,255,0.5);
+}
+.text-accent {
+  color: #0e1010ff;
+}
+
+/* 💡 Buttons Glow */
+.btn-glow {
+  background: linear-gradient(45deg, #ff6600, #ff00cc);
+  border: none;
+  color: white;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 0 20px rgba(255,0,255,0.4);
+}
+.btn-glow:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(255,0,255,0.7);
+}
+
+/* 🟪 Glassmorphism Cards */
+.info-card {
+  background: rgba(0,20,40,0.55); /* semi-transparent dark */
+  border: 1px solid rgba(0,255,255,0.25); /* neon cyan border */
+  backdrop-filter: blur(8px) saturate(180%) contrast(120%);
+  transition: all 0.3s ease;
+}
+.info-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 30px rgba(0,255,255,0.5);
+}
+
+/* Status Dot */
+#status-dot {
+  border: 2px solid #fff;
+  box-shadow: 0 0 10px #00ffff;
+  transition: background 0.3s ease;
+}
+</style>
+{% endblock %}
